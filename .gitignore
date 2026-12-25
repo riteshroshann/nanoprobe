@@ -4,3 +4,5 @@ __pycache__/
 .ruff_cache/
 desktop.ini
 .env
+data/
+runs/
