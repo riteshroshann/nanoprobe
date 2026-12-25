@@ -201,23 +201,25 @@ def experiment(model, tok, block, statements, wordings=10):
 
 
 def run(name, block, untrained=False):
+    from huggingface_hub import model_info
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
     began = time.time()
     gpu = torch.cuda.is_available()
-    tok = AutoTokenizer.from_pretrained(name)
+    revision = model_info(name).sha  # pinned here, so the saved file names the exact weights
+    tok = AutoTokenizer.from_pretrained(name, revision=revision)
     dtype = torch.bfloat16 if gpu else torch.float32
     if untrained:  # same shape, random weights: how far the prompt alone carries a probe
         torch.manual_seed(SEED)
-        config = AutoConfig.from_pretrained(name)
+        config = AutoConfig.from_pretrained(name, revision=revision)
         model = AutoModelForCausalLM.from_config(config, dtype=dtype)
     else:
-        model = AutoModelForCausalLM.from_pretrained(name, dtype=dtype)
+        model = AutoModelForCausalLM.from_pretrained(name, revision=revision, dtype=dtype)
     model = model.eval().to("cuda" if gpu else "cpu")
     columns = experiment(model, tok, block, split(*facts()))
     head = dict(
         model=name + " (untrained)" * untrained,
-        revision=model.config._commit_hash,
+        revision=revision,
         block=block,
         seed=SEED,
         dtype=str(model.dtype),
