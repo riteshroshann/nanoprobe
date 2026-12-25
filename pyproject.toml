@@ -9,7 +9,7 @@ authors = [{ name = "Ritesh Roshan", email = "riteshroshansahoo01@gmail.com" }]
 dependencies = [
     "matplotlib>=3.11",
     "numpy>=2.5",
-    "scikit-learn>=1.7",
+    "scikit-learn>=1.10",
     "torch>=2.16",
     "transformers>=5.27",
 ]
@@ -25,7 +25,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
